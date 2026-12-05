@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.midotheeng.apex'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.midotheeng.apex'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        release { storeFile file('apex.jks'); storePassword 'apex1234'; keyAlias 'apex'; keyPassword 'apex1234' }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
