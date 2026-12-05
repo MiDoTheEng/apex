@@ -662,90 +662,106 @@ const HELM=['#ffffff','#f5d000','#e8262a','#1868db','#4be37a','#ff7a00','#f363b9
 let CARBON=null;
 function carbon(g){if(!CARBON){const k=document.createElement('canvas');k.width=k.height=8;const x=k.getContext('2d');x.fillStyle='#141518';x.fillRect(0,0,8,8);x.fillStyle='#1e2024';x.fillRect(0,0,4,4);x.fillRect(4,4,4,4);CARBON=k;}const p=g.createPattern(CARBON,'repeat');p.setTransform(new DOMMatrix().scale(.006));return p;}
 function blob(g,x,y,r,c1,c2){const gr=g.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
-/* top view, 1 unit wide x 2.5 long, nose up */
+/* top view, 1 unit wide x 2.5 long, nose up. Shape follows the ground-effect era cars:
+   swept full-width front wing, long thin nose, wheels far forward, big teardrop sidepods over a wide floor,
+   narrow coke-bottle tail and a curved rear wing. */
 function drawF1(g,L){
-  const A=L.a,B=L.b,C=L.c||L.b,K='#121315',lw=v=>g.lineWidth=v;
-  const poly=pts=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();};
-  // floor, edge wings and diffuser (carbon)
-  g.fillStyle=carbon(g);poly([[-.16,-.52],[-.43,-.32],[-.48,-.1],[-.48,.56],[-.38,.96],[.38,.96],[.48,.56],[.48,-.1],[.43,-.32],[.16,-.52]]);g.fill();
-  g.strokeStyle='rgba(255,255,255,.12)';lw(.012);g.stroke();
-  g.fillStyle='#0d0e10';g.fillRect(-.3,.94,.6,.14);g.strokeStyle='#26282c';lw(.012);g.beginPath();for(let x=-.24;x<=.25;x+=.08){g.moveTo(x,.95);g.lineTo(x,1.07);}g.stroke();
-  // suspension
-  g.strokeStyle='#0c0c0d';lw(.028);g.beginPath();
-  for(const sx of[-1,1]){g.moveTo(sx*.11,-.88);g.lineTo(sx*.4,-.84);g.moveTo(sx*.12,-.72);g.lineTo(sx*.4,-.79);g.moveTo(sx*.18,.68);g.lineTo(sx*.37,.78);g.moveTo(sx*.2,.86);g.lineTo(sx*.37,.84);}g.stroke();
-  g.strokeStyle=shade(C,-.1);lw(.012);g.beginPath();for(const sx of[-1,1]){g.moveTo(sx*.11,-.88);g.lineTo(sx*.4,-.84);}g.stroke();
-  // tyres: tread, shoulder shading, compound stripe on the sidewall
-  const tyre=(x,y,w,h)=>{const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#070707');gr.addColorStop(.22,'#1d1d1f');gr.addColorStop(.5,'#2a2a2d');gr.addColorStop(.78,'#1d1d1f');gr.addColorStop(1,'#070707');
-    g.fillStyle=gr;rr(g,x,y,w,h,.055);g.fill();g.fillStyle='rgba(255,255,255,.05)';for(let k=1;k<6;k++)g.fillRect(x+.01,y+h*k/6,w-.02,.008);
-    g.fillStyle=L.tc||'#e8262a';const ox=x<0?x+.006:x+w-.026;g.fillRect(ox,y+.05,.02,h-.1);
-    g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x+w*.3,y+.02,w*.12,h-.04);};
-  tyre(-.53,-.99,.17,.34);tyre(.36,-.99,.17,.34);tyre(-.55,.6,.21,.43);tyre(.34,.6,.21,.43);
-  // brake ducts
-  g.fillStyle='#16171a';for(const sx of[-1,1]){rr(g,sx>0?.3:-.36,-.93,.06,.2,.02);g.fill();rr(g,sx>0?.28:-.34,.64,.06,.32,.02);g.fill();}
-  // front wing: three elements, endplates, colored mainplane
-  g.fillStyle=K;g.beginPath();g.moveTo(-.53,-1.14);g.quadraticCurveTo(0,-1.3,.53,-1.14);g.lineTo(.53,-1.02);g.quadraticCurveTo(0,-1.15,-.53,-1.02);g.closePath();g.fill();
-  g.fillStyle=B;g.beginPath();g.moveTo(-.51,-1.16);g.quadraticCurveTo(0,-1.31,.51,-1.16);g.lineTo(.51,-1.12);g.quadraticCurveTo(0,-1.26,-.51,-1.12);g.closePath();g.fill();
-  g.strokeStyle='rgba(255,255,255,.16)';lw(.01);for(const o of[-1.085,-1.05]){g.beginPath();g.moveTo(-.5,o+.03);g.quadraticCurveTo(0,o-.1,.5,o+.03);g.stroke();}
-  g.fillStyle=A;g.fillRect(-.55,-1.18,.05,.17);g.fillRect(.5,-1.18,.05,.17);g.fillStyle='#0b0b0c';g.fillRect(-.555,-1.1,.05,.09);g.fillRect(.505,-1.1,.05,.09);
-  // body outline: chassis + coke-bottle sidepods + engine cover, painted
-  const body=()=>{g.beginPath();g.moveTo(-.16,-.37);g.bezierCurveTo(-.35,-.35,-.42,-.18,-.42,.05);g.bezierCurveTo(-.42,.36,-.3,.6,-.16,.84);g.lineTo(-.085,.99);g.lineTo(.085,.99);g.lineTo(.16,.84);
-    g.bezierCurveTo(.3,.6,.42,.36,.42,.05);g.bezierCurveTo(.42,-.18,.35,-.35,.16,-.37);g.lineTo(.145,-.52);g.lineTo(.06,-1.09);g.quadraticCurveTo(0,-1.16,-.06,-1.09);g.lineTo(-.145,-.52);g.closePath();};
+  const A=L.a,B=L.b,C=L.c||L.b,K='#141518',lw=v=>g.lineWidth=v;
+  const sym=fn=>{for(const sx of[-1,1])fn(sx);};
+  // ---- floor: wide carbon tray with edge wings and serrated front ----
+  const floor=()=>{g.beginPath();g.moveTo(-.09,-.47);g.lineTo(-.26,-.43);g.lineTo(-.39,-.33);g.bezierCurveTo(-.41,-.1,-.41,.35,-.38,.62);g.lineTo(-.31,.73);g.lineTo(-.29,.97);g.lineTo(.29,.97);g.lineTo(.31,.73);g.lineTo(.38,.62);g.bezierCurveTo(.41,.35,.41,-.1,.39,-.33);g.lineTo(.26,-.43);g.lineTo(.09,-.47);g.closePath();};
+  g.fillStyle=carbon(g);floor();g.fill();g.strokeStyle='rgba(255,255,255,.10)';lw(.01);g.stroke();
+  g.fillStyle='#0e0f11';sym(sx=>{for(let k=0;k<4;k++){const y=-.42+k*.025;g.beginPath();g.moveTo(sx*.2,y);g.lineTo(sx*(.35+k*.012),y-.015);g.lineTo(sx*(.35+k*.012),y+.006);g.lineTo(sx*.2,y+.012);g.closePath();g.fill();}});
+  // diffuser + gearbox
+  g.fillStyle='#0c0d0f';g.fillRect(-.27,.93,.54,.09);g.strokeStyle='#25272b';lw(.01);g.beginPath();for(let x=-.21;x<=.22;x+=.07){g.moveTo(x,.94);g.lineTo(x,1.01);}g.stroke();
+  g.fillStyle='#1d1f23';rr(g,-.06,.86,.12,.16,.03);g.fill();
+  // ---- tyres (smooth covers, compound stripe) ----
+  const tyre=(x,y,w,h)=>{const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#0a0a0a');gr.addColorStop(.18,'#232325');gr.addColorStop(.5,'#36363a');gr.addColorStop(.82,'#232325');gr.addColorStop(1,'#0a0a0a');
+    g.fillStyle=gr;rr(g,x,y,w,h,.06);g.fill();
+    const hg=g.createLinearGradient(0,y,0,y+h);hg.addColorStop(0,'rgba(255,255,255,.10)');hg.addColorStop(.25,'rgba(255,255,255,0)');hg.addColorStop(.75,'rgba(0,0,0,0)');hg.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=hg;rr(g,x,y,w,h,.06);g.fill();
+    g.fillStyle='rgba(255,255,255,.06)';g.fillRect(x+w*.35,y+.03,w*.3,h-.06);
+    g.fillStyle=L.tc||'#ffd400';g.fillRect(x<0?x+.004:x+w-.02,y+.07,.016,h-.14);g.fillRect(x<0?x+.004:x+w-.02,y+.02,.016,.02);g.fillRect(x<0?x+.004:x+w-.02,y+h-.04,.016,.02);};
+  // ---- suspension: carbon wishbones (V shapes) and pushrods ----
+  g.strokeStyle='#1b1c20';lw(.034);g.lineCap='round';
+  sym(sx=>{g.beginPath();g.moveTo(sx*.31,-.75);g.lineTo(sx*.08,-.86);g.moveTo(sx*.31,-.75);g.lineTo(sx*.1,-.55);g.moveTo(sx*.31,-.7);g.lineTo(sx*.12,-.64);
+    g.moveTo(sx*.3,.86);g.lineTo(sx*.08,.78);g.moveTo(sx*.3,.86);g.lineTo(sx*.07,.98);g.stroke();});
+  g.strokeStyle='rgba(255,255,255,.10)';lw(.01);sym(sx=>{g.beginPath();g.moveTo(sx*.31,-.76);g.lineTo(sx*.08,-.87);g.moveTo(sx*.31,-.76);g.lineTo(sx*.1,-.56);g.stroke();});
+  g.lineCap='butt';
+  tyre(-.5,-.915,.19,.35);tyre(.31,-.915,.19,.35);tyre(-.505,.735,.205,.35);tyre(.3,.735,.205,.35);
+  // wheel wings over the front tyres
+  g.fillStyle='#17181b';sym(sx=>{g.beginPath();g.ellipse(sx*.405,-.86,.1,.018,0,0,7);g.fill();});
+  // ---- front wing: swept chevron, curling flaps, rounded endplates ----
+  const fw=(y0,y1,a0,a1,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(-.48,a0);g.quadraticCurveTo(-.2,y0+.02,0,y0);g.quadraticCurveTo(.2,y0+.02,.48,a0);g.lineTo(.48,a1);g.quadraticCurveTo(.2,y1+.02,0,y1);g.quadraticCurveTo(-.2,y1+.02,-.48,a1);g.closePath();g.fill();};
+  fw(-1.22,-1.17,-1.08,-1.04,A);
+  fw(-1.17,-1.14,-1.04,-.99,'#18191c');
+  fw(-1.14,-1.115,-.99,-.955,shade(B,-.05));
+  fw(-1.115,-1.1,-.955,-.925,'#202226');
+  g.strokeStyle='rgba(255,255,255,.22)';lw(.007);g.beginPath();g.moveTo(-.47,-1.075);g.quadraticCurveTo(-.2,-1.2,0,-1.215);g.quadraticCurveTo(.2,-1.2,.47,-1.075);g.stroke();
+  sym(sx=>{g.fillStyle=A;g.beginPath();g.moveTo(sx*.47,-1.09);g.quadraticCurveTo(sx*.515,-1.07,sx*.51,-1.0);g.lineTo(sx*.51,-.93);g.lineTo(sx*.475,-.93);g.closePath();g.fill();});
+  // ---- body: nose + teardrop sidepods + tail, then the livery ----
+  const body=()=>{g.beginPath();g.moveTo(-.032,-1.23);g.lineTo(-.058,-.95);g.lineTo(-.075,-.55);g.lineTo(-.1,-.37);
+    g.bezierCurveTo(-.21,-.34,-.34,-.21,-.365,-.02);g.bezierCurveTo(-.385,.2,-.335,.37,-.27,.5);g.bezierCurveTo(-.2,.66,-.12,.8,-.04,.93);
+    g.lineTo(.04,.93);g.bezierCurveTo(.12,.8,.2,.66,.27,.5);g.bezierCurveTo(.335,.37,.385,.2,.365,-.02);g.bezierCurveTo(.34,-.21,.21,-.34,.1,-.37);
+    g.lineTo(.075,-.55);g.lineTo(.058,-.95);g.lineTo(.032,-1.23);g.quadraticCurveTo(0,-1.25,-.032,-1.23);g.closePath();};
   g.save();body();g.clip();g.fillStyle=A;g.fillRect(-1,-2,2,4);
-  // scheme
   const sch=L.sch||'side';
-  if(sch==='nose'){g.fillStyle=B;g.beginPath();g.moveTo(-.2,-1.2);g.lineTo(.2,-1.2);g.lineTo(.2,-.86);g.quadraticCurveTo(0,-.8,-.2,-.86);g.closePath();g.fill();
-    g.fillStyle=C;for(const sx of[-1,1]){g.beginPath();g.moveTo(sx*.42,-.05);g.quadraticCurveTo(sx*.3,.2,sx*.2,.62);g.lineTo(sx*.17,.6);g.quadraticCurveTo(sx*.27,.2,sx*.4,-.12);g.closePath();g.fill();}
-    g.fillStyle=K;g.fillRect(-1,.72,2,.4);}
-  else if(sch==='split'){g.fillStyle=B;g.beginPath();g.moveTo(-1,-.1);g.quadraticCurveTo(0,.35,1,-.1);g.lineTo(1,2);g.lineTo(-1,2);g.closePath();g.fill();
-    g.strokeStyle=C;lw(.03);g.beginPath();g.moveTo(-1,-.1);g.quadraticCurveTo(0,.35,1,-.1);g.stroke();g.fillStyle=C;g.fillRect(-.02,-1.2,.04,.5);}
-  else if(sch==='stripe'){g.fillStyle=B;g.fillRect(-.065,-1.2,.13,2.3);g.fillStyle=C;g.fillRect(-.09,-1.2,.018,2.3);g.fillRect(.072,-1.2,.018,2.3);
-    g.fillStyle=B;for(const sx of[-1,1]){g.beginPath();g.ellipse(sx*.36,.1,.06,.28,0,0,7);g.fill();}}
-  else if(sch==='flow'){g.fillStyle=B;g.beginPath();g.moveTo(-.2,-1.2);g.bezierCurveTo(-.05,-.6,-.5,-.1,-.42,.4);g.lineTo(-.2,.9);g.lineTo(.2,.9);g.lineTo(.42,.4);g.bezierCurveTo(.5,-.1,.05,-.6,.2,-1.2);g.lineTo(.08,-1.2);g.bezierCurveTo(-.05,-.5,.32,-.05,.22,.5);g.lineTo(-.22,.5);g.bezierCurveTo(-.32,-.05,.05,-.5,-.08,-1.2);g.closePath();g.fill();
-    g.strokeStyle=C;lw(.016);g.stroke();}
-  else{g.fillStyle=B;for(const sx of[-1,1]){g.beginPath();g.moveTo(sx*.43,-.2);g.bezierCurveTo(sx*.36,.2,sx*.3,.5,sx*.17,.88);g.lineTo(sx*.1,.88);g.bezierCurveTo(sx*.22,.45,sx*.27,.1,sx*.25,-.2);g.closePath();g.fill();}
-    g.fillStyle=C;g.fillRect(-.03,-1.2,.06,.42);}
-  // generic decal blocks (sponsor-like shapes, no text)
-  g.fillStyle='rgba(255,255,255,.85)';for(const sx of[-1,1]){rr(g,sx>0?.22:-.33,.18,.11,.05,.01);g.fill();}
-  g.fillStyle='rgba(0,0,0,.25)';rr(g,-.05,-.98,.1,.06,.01);g.fill();
-  // 3-D shading: dark undercut on the sidepod flanks, gloss down the spine
-  let gr=g.createLinearGradient(-.45,0,.45,0);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(.16,'rgba(0,0,0,.12)');gr.addColorStop(.36,'rgba(255,255,255,.06)');gr.addColorStop(.46,'rgba(255,255,255,.28)');gr.addColorStop(.54,'rgba(255,255,255,.04)');gr.addColorStop(.8,'rgba(0,0,0,.12)');gr.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=gr;g.fillRect(-1,-2,2,4);
-  gr=g.createLinearGradient(0,-.4,0,.95);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.75,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=gr;g.fillRect(-1,-.4,2,1.4);
+  if(sch==='nose'){g.fillStyle=B;g.beginPath();g.moveTo(-.1,-1.3);g.lineTo(.1,-1.3);g.lineTo(.1,-1.0);g.quadraticCurveTo(0,-.94,-.1,-1.0);g.closePath();g.fill();
+    g.fillStyle=K;g.fillRect(-.03,-.98,.06,.6);
+    sym(sx=>{g.fillStyle=C;g.beginPath();g.moveTo(sx*.37,-.02);g.quadraticCurveTo(sx*.3,.25,sx*.17,.62);g.lineTo(sx*.14,.6);g.quadraticCurveTo(sx*.26,.25,sx*.345,-.1);g.closePath();g.fill();});
+    g.fillStyle=K;g.fillRect(-1,.7,2,.4);}
+  else if(sch==='split'){g.fillStyle=B;g.beginPath();g.moveTo(-1,-.05);g.quadraticCurveTo(0,.42,1,-.05);g.lineTo(1,2);g.lineTo(-1,2);g.closePath();g.fill();
+    g.strokeStyle=C;lw(.026);g.beginPath();g.moveTo(-1,-.05);g.quadraticCurveTo(0,.42,1,-.05);g.stroke();g.fillStyle=C;g.fillRect(-.014,-1.25,.028,.7);}
+  else if(sch==='stripe'){g.fillStyle=B;g.fillRect(-.05,-1.3,.1,2.4);g.fillStyle=C;g.fillRect(-.07,-1.3,.014,2.4);g.fillRect(.056,-1.3,.014,2.4);
+    sym(sx=>{g.fillStyle=B;g.beginPath();g.ellipse(sx*.32,.12,.05,.3,sx*-.08,0,7);g.fill();});}
+  else if(sch==='flow'){g.fillStyle=B;g.beginPath();g.moveTo(-.07,-1.3);g.bezierCurveTo(-.06,-.6,-.42,-.15,-.36,.35);g.lineTo(-.15,.95);g.lineTo(.15,.95);g.lineTo(.36,.35);g.bezierCurveTo(.42,-.15,.06,-.6,.07,-1.3);g.lineTo(.03,-1.3);
+    g.bezierCurveTo(0,-.55,.3,-.1,.22,.48);g.lineTo(-.22,.48);g.bezierCurveTo(-.3,-.1,0,-.55,-.03,-1.3);g.closePath();g.fill();g.strokeStyle=C;lw(.014);g.stroke();}
+  else{sym(sx=>{g.fillStyle=B;g.beginPath();g.moveTo(sx*.38,-.12);g.bezierCurveTo(sx*.33,.22,sx*.28,.5,sx*.12,.9);g.lineTo(sx*.06,.9);g.bezierCurveTo(sx*.2,.45,sx*.26,.1,sx*.25,-.2);g.closePath();g.fill();});
+    g.fillStyle=C;g.fillRect(-.02,-1.25,.04,.55);}
+  // generic decal blocks (no text)
+  g.fillStyle='rgba(255,255,255,.85)';sym(sx=>{rr(g,sx>0?.2:-.3,.2,.1,.045,.01);g.fill();});
+  // 3-D shading: deep flanks, glossy reflections along the sidepod tops and the spine (like a studio render)
+  let gr=g.createLinearGradient(-.4,0,.4,0);gr.addColorStop(0,'rgba(0,0,0,.62)');gr.addColorStop(.14,'rgba(0,0,0,.16)');gr.addColorStop(.3,'rgba(255,255,255,.07)');gr.addColorStop(.42,'rgba(0,0,0,.12)');gr.addColorStop(.5,'rgba(255,255,255,.24)');gr.addColorStop(.58,'rgba(0,0,0,.12)');gr.addColorStop(.7,'rgba(255,255,255,.05)');gr.addColorStop(.86,'rgba(0,0,0,.18)');gr.addColorStop(1,'rgba(0,0,0,.65)');g.fillStyle=gr;g.fillRect(-1,-2,2,4);
+  sym(sx=>{const rg=g.createRadialGradient(sx*.2,-.02,0,sx*.2,-.02,.24);rg.addColorStop(0,'rgba(255,255,255,.34)');rg.addColorStop(.5,'rgba(255,255,255,.08)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.save();g.translate(sx*.2,-.02);g.scale(.55,1.4);g.translate(-sx*.2,.02);g.fillRect(-1,-1,2,2);g.restore();});
+  gr=g.createLinearGradient(0,.4,0,.95);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.4)');g.fillStyle=gr;g.fillRect(-1,.4,2,.6);
   g.restore();
-  g.strokeStyle='rgba(0,0,0,.55)';lw(.012);body();g.stroke();
-  // chassis edges + engine cover ridge
-  g.strokeStyle='rgba(0,0,0,.28)';lw(.012);g.beginPath();g.moveTo(-.145,-.52);g.lineTo(-.17,-.1);g.lineTo(-.15,.55);g.lineTo(-.07,.97);g.moveTo(.145,-.52);g.lineTo(.17,-.1);g.lineTo(.15,.55);g.lineTo(.07,.97);g.stroke();
-  // sidepod inlets
-  g.fillStyle='#050506';for(const sx of[-1,1]){g.beginPath();g.ellipse(sx*.3,-.27,.085,.035,sx*-.45,0,7);g.fill();}
-  g.strokeStyle='rgba(255,255,255,.25)';lw(.008);for(const sx of[-1,1]){g.beginPath();g.ellipse(sx*.3,-.268,.088,.038,sx*-.45,Math.PI,2*Math.PI);g.stroke();}
-  // cockpit, headrest, helmet with visor, steering wheel
-  g.fillStyle='#070708';g.beginPath();g.ellipse(0,-.17,.092,.19,0,0,7);g.fill();
-  g.fillStyle=shade(A,-.25);g.beginPath();g.ellipse(-.085,-.06,.03,.1,0,0,7);g.ellipse(.085,-.06,.03,.1,0,0,7);g.fill();
-  g.fillStyle='#2a2b2f';g.fillRect(-.05,-.31,.1,.025);
-  blob(g,0,-.12,.074,shade(L.h||'#fff',.45),shade(L.h||'#fff',-.4));
-  g.fillStyle=shade(L.h||'#fff',-.15);g.fillRect(-.012,-.19,.024,.14);
-  g.fillStyle='rgba(8,10,14,.9)';g.beginPath();g.ellipse(0,-.17,.06,.022,0,Math.PI,2*Math.PI);g.fill();g.fillStyle='rgba(120,170,255,.35)';g.fillRect(-.04,-.19,.03,.008);
-  // halo
-  if(L.halo!==false){g.strokeStyle='#16171a';lw(.036);g.beginPath();g.ellipse(0,-.12,.1,.16,0,Math.PI*1.02,Math.PI*1.98);g.stroke();g.beginPath();g.moveTo(0,-.28);g.lineTo(0,-.4);g.stroke();
-    g.strokeStyle='rgba(255,255,255,.22)';lw(.01);g.beginPath();g.ellipse(-.004,-.124,.1,.16,0,Math.PI*1.1,Math.PI*1.5);g.stroke();}
-  // roll hoop / airbox, shark fin, T-wing
-  g.fillStyle='#0b0b0d';g.beginPath();g.ellipse(0,.08,.055,.07,0,0,7);g.fill();g.fillStyle='#000';g.beginPath();g.ellipse(0,.05,.035,.025,0,0,7);g.fill();
-  g.strokeStyle=C;lw(.02);g.beginPath();g.moveTo(0,.16);g.lineTo(0,.86);g.stroke();
-  g.fillStyle=K;g.fillRect(-.12,.88,.24,.025);
-  // mirrors on the sidepods
-  for(const sx of[-1,1]){g.strokeStyle='#111';lw(.016);g.beginPath();g.moveTo(sx*.17,-.33);g.lineTo(sx*.25,-.38);g.stroke();g.fillStyle=K;g.beginPath();g.ellipse(sx*.27,-.39,.055,.028,0,0,7);g.fill();g.fillStyle='rgba(200,220,255,.4)';g.fillRect(sx>0?.24:-.3,-.405,.06,.01);}
-  // rear wing: beam wing, mainplane, DRS flap, endplates, rain light
-  g.fillStyle='#0c0c0e';g.fillRect(-.34,1.0,.68,.05);
-  g.fillStyle=K;rr(g,-.41,1.04,.82,.2,.02);g.fill();
-  g.fillStyle=A;g.fillRect(-.38,1.065,.76,.065);g.fillStyle=B;g.fillRect(-.38,1.15,.76,.055);
-  g.strokeStyle='rgba(255,255,255,.18)';lw(.008);g.beginPath();g.moveTo(-.38,1.14);g.lineTo(.38,1.14);g.stroke();
-  for(const sx of[-1,1]){g.fillStyle=K;g.fillRect(sx>0?.38:-.43,1.0,.05,.27);g.fillStyle=C;g.fillRect(sx>0?.39:-.42,1.02,.03,.08);}
-  g.fillStyle='#ff2a1a';g.fillRect(-.035,1.245,.07,.03);
-  // numbers on the nose and engine cover
-  g.save();g.fillStyle=L.sch==='nose'?'#111':'#fff';g.font='900 .15px Helvetica,Arial';g.textAlign='center';g.textBaseline='middle';
-  g.strokeStyle=L.sch==='nose'?'rgba(255,255,255,.5)':'rgba(0,0,0,.6)';lw(.02);g.strokeText(String(L.num||''),0,-.7);g.fillText(String(L.num||''),0,-.7);g.restore();
+  g.strokeStyle='rgba(0,0,0,.6)';lw(.01);body();g.stroke();
+  // sidepod inlets + cooling louvres
+  sym(sx=>{g.fillStyle='#050506';g.beginPath();g.moveTo(sx*.11,-.36);g.quadraticCurveTo(sx*.22,-.355,sx*.31,-.27);g.lineTo(sx*.29,-.25);g.quadraticCurveTo(sx*.21,-.33,sx*.11,-.335);g.closePath();g.fill();
+    g.fillStyle='rgba(0,0,0,.55)';for(let k=0;k<4;k++){g.save();g.translate(sx*(.27-k*.012),.08+k*.06);g.rotate(sx*.25);g.fillRect(-.035,-.005,.07,.012);g.restore();}});
+  // nose camera pods
+  sym(sx=>{g.fillStyle=K;g.fillRect(sx>0?.062:-.082,-.78,.02,.05);});
+  // mirrors on the sidepod shoulders
+  sym(sx=>{g.save();g.translate(sx*.2,-.31);g.rotate(sx*.35);g.fillStyle=K;rr(g,-.05,-.018,.1,.036,.015);g.fill();g.fillStyle='rgba(190,210,240,.45)';g.fillRect(-.04,-.012,.08,.008);g.restore();
+    g.strokeStyle='#111';lw(.012);g.beginPath();g.moveTo(sx*.12,-.31);g.lineTo(sx*.16,-.31);g.stroke();});
+  // cockpit, headrest, helmet
+  g.fillStyle='#060607';g.beginPath();g.ellipse(0,-.05,.1,.15,0,0,7);g.fill();
+  g.fillStyle=shade(A,-.3);g.beginPath();g.ellipse(-.088,.0,.028,.085,0,0,7);g.ellipse(.088,.0,.028,.085,0,0,7);g.fill();
+  g.fillStyle='#2a2b2f';g.fillRect(-.045,-.17,.09,.022);
+  blob(g,0,-.02,.07,shade(L.h||'#fff',.5),shade(L.h||'#fff',-.45));
+  g.fillStyle=shade(L.h||'#fff',-.2);g.fillRect(-.01,-.085,.02,.13);
+  g.fillStyle='rgba(6,8,12,.92)';g.beginPath();g.ellipse(0,-.065,.056,.02,0,Math.PI,2*Math.PI);g.fill();
+  // halo: oval hoop + centre pillar running forward
+  if(L.halo!==false){g.strokeStyle='#18191c';lw(.034);g.beginPath();g.ellipse(0,-.07,.105,.15,0,Math.PI*1.04,Math.PI*1.96);g.stroke();g.beginPath();g.moveTo(0,-.22);g.lineTo(0,-.33);g.stroke();
+    g.strokeStyle='rgba(255,255,255,.28)';lw(.009);g.beginPath();g.ellipse(-.004,-.075,.103,.148,0,Math.PI*1.12,Math.PI*1.5);g.stroke();g.beginPath();g.moveTo(-.006,-.23);g.lineTo(-.006,-.32);g.stroke();}
+  // roll hoop / airbox block (camera pod on top)
+  g.fillStyle='#0c0c0e';rr(g,-.105,.11,.21,.085,.015);g.fill();g.fillStyle='#000';rr(g,-.04,.12,.08,.03,.008);g.fill();
+  g.fillStyle='rgba(255,255,255,.12)';g.fillRect(-.1,.115,.2,.01);
+  // engine cover spine + fin line
+  g.strokeStyle=C;lw(.016);g.beginPath();g.moveTo(0,.21);g.lineTo(0,.88);g.stroke();
+  // rear wing: beam wing, mainplane, DRS flap, curved endplates, rain light
+  g.fillStyle='#0d0e10';g.fillRect(-.24,.95,.48,.035);
+  g.fillStyle='#24262a';g.beginPath();g.moveTo(-.335,1.03);g.lineTo(.335,1.03);g.lineTo(.335,1.15);g.lineTo(-.335,1.15);g.closePath();g.fill();
+  g.fillStyle=A;g.fillRect(-.335,1.15,.67,.07);g.fillStyle='rgba(255,255,255,.2)';g.fillRect(-.335,1.148,.67,.008);
+  g.fillStyle='rgba(255,255,255,.08)';g.fillRect(-.3,1.05,.6,.03);
+  sym(sx=>{g.fillStyle='#101113';g.beginPath();g.moveTo(sx*.325,.99);g.quadraticCurveTo(sx*.375,1.0,sx*.375,1.07);g.lineTo(sx*.375,1.24);g.quadraticCurveTo(sx*.375,1.26,sx*.355,1.26);g.lineTo(sx*.33,1.26);g.lineTo(sx*.33,1.03);g.closePath();g.fill();
+    g.fillStyle=B;g.fillRect(sx>0?.345:-.365,1.08,.02,.1);});
+  g.fillStyle='#ff2a1a';g.fillRect(-.03,1.0,.06,.022);
+  // number on the nose
+  g.save();g.fillStyle=L.sch==='nose'?'#111':'#fff';g.font='900 .095px Helvetica,Arial';g.textAlign='center';g.textBaseline='middle';
+  g.translate(0,-.68);g.rotate(-Math.PI/2);g.strokeStyle=L.sch==='nose'?'rgba(255,255,255,.5)':'rgba(0,0,0,.6)';lw(.016);g.strokeText(String(L.num||''),0,0);g.fillText(String(L.num||''),0,0);g.restore();
 }
 function livFor(c,o){let t=LIVS.find(t=>t.a===c)||{a:c,b:'#16171a',c:'#ffffff',sch:'side'};if(o&&o.stripe&&o.stripe!=='none'&&ACCENT[o.stripe])t=Object.assign({},t,{b:ACCENT[o.stripe]});return t;}
-function f1Silhouette(g){g.beginPath();g.rect(-.52,-1.24,1.04,.22);g.rect(-.54,-1,1.08,.36);g.rect(-.43,-.45,.86,1.45);g.rect(-.55,.58,1.1,.46);g.rect(-.43,1,.86,.26);}
+function f1Silhouette(g){g.beginPath();g.moveTo(-.48,-1.08);g.lineTo(0,-1.24);g.lineTo(.48,-1.08);g.lineTo(.48,-.93);g.lineTo(0,-1.08);g.lineTo(-.48,-.93);g.closePath();g.rect(-.07,-1.1,.14,.7);g.rect(-.5,-.915,.19,.35);g.rect(.31,-.915,.19,.35);g.moveTo(-.39,-.42);g.lineTo(.39,-.42);g.lineTo(.4,.62);g.lineTo(.29,.97);g.lineTo(-.29,.97);g.lineTo(-.4,.62);g.closePath();g.rect(-.505,.735,.205,.35);g.rect(.3,.735,.205,.35);g.rect(-.37,.99,.74,.27);}
 function makeF1Sprite(L,w,h){
   const pad=w*.9,sw=w+pad*2,sh=h+pad*2,{c:cn,g}=canvas(sw,sh);g.translate(sw/2,sh/2);const k=h/2.5;
   g.save();g.translate(-w*.28,h*.07);g.filter='blur('+Math.max(2,Math.round(w*.13))+'px)';g.fillStyle='rgba(0,0,0,.5)';g.scale(k,k);f1Silhouette(g);g.fill();g.restore();
