@@ -6,8 +6,8 @@ android {
         applicationId 'com.midotheeng.apex'
         minSdk 24
         targetSdk 34
-        versionCode 2
-        versionName "1.1"
+        versionCode 3
+        versionName "1.2"
     }
     signingConfigs {
         release { storeFile file('apex.jks'); storePassword 'apex1234'; keyAlias 'apex'; keyPassword 'apex1234' }
